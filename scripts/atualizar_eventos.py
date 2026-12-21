@@ -23,6 +23,19 @@ LIXO = ["curso", "palestra", "workshop", "congresso", "massagem", "terapia",
 def norm(s):
     return unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
 
+LIVRE_KW = ["feira", "praca", "parque da cidade", "esplanada", "orla",
+            "museu nacional", "torre digital", "palacio da alvorada",
+            "micareta", "bloco de rua", "corrida", "caminhada", "feirinha"]
+
+def classificar(e):
+    """livre = rua/feira/lugar público (vender no entorno, sem pedir ao
+    organizador); autorizacao = local fechado/organizador. Na dúvida,
+    autorizacao — nunca promete que pode vender sem pedir."""
+    if e.get("acesso") in ("livre", "autorizacao"):
+        return e["acesso"]
+    texto = norm(" ".join(str(e.get(k, "")) for k in ("nome", "local", "tipo", "publico")))
+    return "livre" if any(k in texto for k in LIVRE_KW) else "autorizacao"
+
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", norm(s)).strip("-")[:60] or "evento"
 
@@ -81,13 +94,22 @@ def normalizar(o):
         url = "https://www.sympla.com.br" + str(url)
     hora_m = re.search(r"T(\d{2}):(\d{2})", ini)
     hora = f"{hora_m.group(1)}h{hora_m.group(2) if hora_m.group(2)!='00' else ''}" if hora_m else "Conferir na fonte"
-    return {"id": "auto-" + slug(nome) + "-" + d_ini, "nome": nome, "data": d_ini,
+    evento = {"id": "auto-" + slug(nome) + "-" + d_ini, "nome": nome, "data": d_ini,
             "fim": m_fim.group(0) if m_fim else d_ini, "hora": hora,
             "cidade": cidade or "Brasília / entorno", "tipo": "Evento",
             "local": local or (cidade + " — conferir endereço na fonte"),
             "publico": "Achado na busca automática — conferir na fonte",
             "org": "Organização via Sympla", "contato": url,
             "contatoLabel": "Sympla — falar com organizador", "fonte": url}
+    # Telefone/WhatsApp só se o organizador publicou na descrição
+    desc = " ".join(str(o.get(k) or "") for k in ("description", "descricao", "detail", "details"))
+    desc = re.sub(r"<[^>]+>", " ", desc)
+    m_tel = re.search(r"(?:whats(?:app)?|telefone|infos?|contato|reservas?)[^0-9]{0,20}(\(\d{2}\)\s?9?\d{4}[-\s]?\d{4}|\d{2}\s9\d{4}[-\s]?\d{4})", desc, re.I)
+    if m_tel:
+        evento["telefone"] = m_tel.group(1).strip()
+        evento["whatsapp"] = True
+    evento["acesso"] = classificar(evento)
+    return evento
 
 def main():
     hoje = date.today()
@@ -121,7 +143,13 @@ def main():
                 continue
             if e["id"] not in existentes:
                 novos += 1
+            antigo = existentes.get(e["id"]) or {}
+            for campo in ("telefone", "whatsapp"):
+                if campo in antigo and campo not in e:
+                    e[campo] = antigo[campo]
             existentes[e["id"]] = e
+    for e in existentes.values():
+        e["acesso"] = classificar(e)
     eventos = [e for e in existentes.values()
                if e.get("fim", e["data"]) >= hoje.isoformat()]
     eventos.sort(key=lambda e: e["data"])
