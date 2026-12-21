@@ -9,7 +9,7 @@
 header{background:linear-gradient(135deg,#b91c1c,#ea580c);color:#fff;padding:18px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 4px 18px #0003}
 h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.95;font-size:14px}
 .wrap{max-width:760px;margin:auto;padding:12px}
-.busca{display:flex;gap:8px}input,select,textarea{width:100%;padding:13px;border:2px solid #fed7aa;border-radius:14px;font-size:16px;background:#fff}
+.busca{display:flex;gap:8px}.pesquisar{width:100%;border:0;border-radius:16px;padding:17px;background:linear-gradient(135deg,#b91c1c,#ea580c);color:#fff;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px #b91c1c44;margin-bottom:10px}.pesquisar:disabled{opacity:.6}.meses{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}input,select,textarea{width:100%;padding:13px;border:2px solid #fed7aa;border-radius:14px;font-size:16px;background:#fff}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px;scrollbar-width:none}.chip{flex:0 0 auto;border:2px solid #fdba74;background:#fff;color:#9a3412;padding:9px 14px;border-radius:999px;font-weight:700}.chip.on{background:#b91c1c;color:#fff;border-color:#b91c1c}
 .filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filtros label{font-size:12px;font-weight:800;color:#9a3412}
 .card{background:#fff;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 3px 14px #7c2d1218;border:1px solid #ffedd5}
@@ -28,6 +28,9 @@ footer{text-align:center;color:#78716c;font-size:13px;padding:20px}
 </style></head><body>
 <header><h1>🍿 Eventos Pipoca</h1><p>Brasília ⇄ Luziânia · ache o evento, caia no mapa e peça autorização ao organizador</p></header>
 <main class="wrap">
+<button class="pesquisar" id="btnPesquisar">🔎 PESQUISAR EVENTOS AGORA</button>
+<p class="muted" id="buscaInfo" style="margin:0 0 4px">Toque pra buscar eventos novos (Ano Novo, janeiro, fevereiro...) de Brasília até Luziânia.</p>
+<div class="meses" id="meses"></div>
 <div class="busca"><input id="q" type="search" placeholder="🔎 Pesquisar evento, cidade ou local..."></div>
 <div class="chips" id="dias">
 <button class="chip on" data-dia="todos">Todos os dias</button>
@@ -38,6 +41,7 @@ footer{text-align:center;color:#78716c;font-size:13px;padding:20px}
 </div>
 <div class="filtros">
 <label>📅 Dia exato<input id="diaExato" type="date"></label>
+<label>🗓️ Mês inteiro<input id="mesExato" type="month"></label>
 <label>🏙️ Cidade / região<select id="cidade"><option value="">Todas</option></select></label>
 <label>🎪 Tipo<select id="tipo"><option value="">Todos</option></select></label>
 <label>📌 Meu andamento<select id="meuStatus"><option value="">Todos</option><option value="quero">Quero ir</option><option value="pedi">Pedi autorização</option><option value="autorizado">✅ Autorizado</option><option value="negado">Negado</option></select></label>
@@ -65,7 +69,7 @@ footer{text-align:center;color:#78716c;font-size:13px;padding:20px}
 <script>
 const EVENTOS=[{"id": "bsbmix-natal", "nome": "BSB Mix — Edição Especial de Natal", "data": "2026-12-18", "fim": "2026-12-22", "hora": "10h às 20h", "cidade": "Brasília · Sudoeste", "tipo": "Feira", "local": "Estacionamento Quadra 105 do Sudoeste, CLSW 105, Brasília DF", "publico": "Famílias, moda e gastronomia — ótimo pra pipoca", "org": "Click Promoções e Eventos (@bsbmix)", "contato": "https://www.instagram.com/bsbmix/", "contatoLabel": "Instagram @bsbmix", "fonte": "https://brasilia.deboa.com/brasilia/feira/bsb-mix-edicao-especial-de-natal/"}, {"id": "neverland", "nome": "Neverland Experience", "data": "2026-12-22", "fim": "2027-01-05", "hora": "Conferir na fonte", "cidade": "Brasília · Eixo Monumental", "tipo": "Família", "local": "Ao lado do Museu Nacional da República, Eixo Monumental, Brasília DF", "publico": "Famílias e crianças — pipoca combina demais", "org": "Organização do evento (ingresso Sympla)", "contato": "https://curtamais.com.br/brasilia/2026/12/19/ferias-em-brasilia-6-eventos-gratuitos-para-curtir-em-familia/", "contatoLabel": "Ver fonte / ingresso", "fonte": "https://curtamais.com.br/brasilia/2026/12/19/ferias-em-brasilia-6-eventos-gratuitos-para-curtir-em-familia/"}, {"id": "samba-chester", "nome": "Samba do Chester", "data": "2026-12-25", "fim": "2026-12-26", "hora": "Conferir na fonte", "cidade": "Brasília · Guará", "tipo": "Show", "local": "Guará, Brasília DF", "publico": "Samba de roda e pagode, gratuito", "org": "Organização do evento", "contato": "https://brasilia.deboa.com/?s=brasilia", "contatoLabel": "Ver na agenda DeBoa", "fonte": "https://brasilia.deboa.com/?s=brasilia"}, {"id": "we-the-funk", "nome": "Festival We The Funk", "data": "2026-12-26", "fim": "2026-12-26", "hora": "Conferir ingresso", "cidade": "Brasília · Asa Norte", "tipo": "Show", "local": "Arena BRB Mané Garrincha, Brasília DF", "publico": "Show grande, público jovem", "org": "Produção do festival (ingresso oficial)", "contato": "https://brasilia.deboa.com/?s=brasilia", "contatoLabel": "Ver na agenda DeBoa", "fonte": "https://brasilia.deboa.com/?s=brasilia"}, {"id": "farra-ferias", "nome": "Farra de Férias", "data": "2026-12-26", "fim": "2026-12-26", "hora": "20h", "cidade": "Luziânia GO", "tipo": "Festa", "local": "Espaço Farra de Férias, Luziânia GO", "publico": "Festa local", "org": "Organização do evento", "contato": "https://fervolia.com/cidade/luzianiago", "contatoLabel": "Ver no Fervolia", "fonte": "https://fervolia.com/cidade/luzianiago"}, {"id": "baile-plz", "nome": "Baile da Plz", "data": "2026-12-26", "fim": "2026-12-26", "hora": "19h30", "cidade": "Luziânia GO", "tipo": "Festa", "local": "Casa Tradicional, Luziânia GO", "publico": "Baile local", "org": "Organização do evento", "contato": "https://fervolia.com/cidade/luzianiago", "contatoLabel": "Ver no Fervolia", "fonte": "https://fervolia.com/cidade/luzianiago"}, {"id": "reveillon-bk", "nome": "Réveillon BK Produções + Dandan Vieira", "data": "2026-12-31", "fim": "2027-01-01", "hora": "20h às 10h", "cidade": "Luziânia · Jardim Ingá", "tipo": "Réveillon", "local": "Chácara Bom Sucesso, Rua Barbacena, Jardim Ingá, Luziânia GO", "publico": "Virada de ano, festa a noite toda", "org": "BK Produções (página Sympla: Falar com o organizador)", "contato": "https://www.sympla.com.br/evento/reveillon-bk-producoes-dandan-vieira/3686158", "contatoLabel": "Sympla — falar com organizador", "fonte": "https://www.sympla.com.br/evento/reveillon-bk-producoes-dandan-vieira/3686158"}, {"id": "reveillon-praia", "nome": "Réveillon Sua Praia — Orla da Ponte JK", "data": "2026-12-31", "fim": "2027-01-01", "hora": "Noite da virada", "cidade": "Brasília · Lago Sul", "tipo": "Réveillon", "local": "Orla da Ponte JK, Brasília DF", "publico": "Réveillon grande na orla", "org": "Organização do evento (Sympla)", "contato": "https://www.sympla.com.br/eventos?s=REVEILLON", "contatoLabel": "Buscar no Sympla", "fonte": "https://www.sympla.com.br/eventos?s=REVEILLON"}, {"id": "virada-torre", "nome": "Virada Eletrônica 2027 — Torre Digital", "data": "2026-12-31", "fim": "2027-01-01", "hora": "Noite da virada", "cidade": "Brasília · Sobradinho", "tipo": "Réveillon", "local": "Torre Digital de Brasília, DF", "publico": "Festa eletrônica", "org": "Organização do evento (Sympla)", "contato": "https://www.sympla.com.br/eventos?s=vibra", "contatoLabel": "Buscar no Sympla", "fonte": "https://www.sympla.com.br/eventos?s=vibra"}, {"id": "feira-por-do-sol", "nome": "Feira Pôr do Sol (toda semana)", "data": "2026-12-25", "fim": "2027-12-31", "hora": "Sex a dom, 18h às 23h", "cidade": "Luziânia GO", "tipo": "Feira fixa", "local": "Praça do Centro de Convenções, em frente à Prefeitura de Luziânia GO", "publico": "30+ barracas de comida, famílias — ponto fixo pra pedir barraca", "org": "Feira Pôr do Sol (@feirapordosol)", "contato": "https://www.instagram.com/feirapordosol/", "contatoLabel": "Instagram @feirapordosol", "fonte": "https://www.instagram.com/feirapordosol/"}, {"id": "feirinha-reserva", "nome": "Feirinha do Reserva (2x por mês)", "data": "2027-01-08", "fim": "2027-01-31", "hora": "Retorno 2ª semana de janeiro — conferir dia", "cidade": "Valparaíso de Goiás GO", "tipo": "Feira", "local": "Avenida do Cerrado, Quadra 3 Lote 1, Parque Rio Branco, Valparaíso de Goiás GO", "publico": "Música, gastronomia e artesanato, entrada gratuita, até ~2 mil pessoas", "org": "Cidade Reserva do Vale", "contato": "https://cidadereservadovale.com.br/reserva-encantado-faz-nevar-em-valparaiso-de-goias-e-soma-cerca-de-35-mil-visitas/", "contatoLabel": "Site do organizador", "fonte": "https://cidadereservadovale.com.br/reserva-encantado-faz-nevar-em-valparaiso-de-goias-e-soma-cerca-de-35-mil-visitas/"}, {"id": "moacyr", "nome": "Moacyr Franco — Cantos e Contos (grátis)", "data": "2027-01-09", "fim": "2027-01-09", "hora": "18h30", "cidade": "Brasília · Eixo Monumental", "tipo": "Show", "local": "Museu Nacional da República, Eixo Monumental, Brasília DF", "publico": "Show gratuito, público adulto/família", "org": "Produção via Sympla", "contato": "https://visitebrasilia.com.br/noticias/moacyr-franco-apresenta-show-gratuito-no-museu-nacional-da-republica-em-brasilia", "contatoLabel": "Ver fonte / ingresso", "fonte": "https://visitebrasilia.com.br/noticias/moacyr-franco-apresenta-show-gratuito-no-museu-nacional-da-republica-em-brasilia"}, {"id": "forro-bom", "nome": "Forró do Bom", "data": "2027-01-09", "fim": "2027-01-09", "hora": "20h", "cidade": "Luziânia GO", "tipo": "Show", "local": "Tropical Show, Luziânia GO", "publico": "Forró local", "org": "Organização do evento", "contato": "https://fervolia.com/cidade/luzianiago", "contatoLabel": "Ver no Fervolia", "fonte": "https://fervolia.com/cidade/luzianiago"}, {"id": "corrida-caixa", "nome": "Circuito de Corridas CAIXA — Etapa Brasília", "data": "2027-01-10", "fim": "2027-01-10", "hora": "Manhã", "cidade": "Brasília · Esplanada", "tipo": "Esporte", "local": "Esplanada dos Ministérios, em frente à Catedral, Brasília DF", "publico": "Corrida 5km/10km e caminhada — famílias esperando na chegada", "org": "HT Sports (contato oficial)", "contato": "mailto:contato@circuitocaixa.com", "contatoLabel": "E-mail contato@circuitocaixa.com", "fonte": "https://www.ticketsports.com.br/e/circuito-de-corridas-caixa-etapa-brasilia-86407"}, {"id": "dvd-ppm", "nome": "DVD Pedro Paulo & Matheus — O Próximo Capítulo", "data": "2027-01-14", "fim": "2027-01-14", "hora": "Portões 19h, show 20h", "cidade": "Brasília", "tipo": "Show", "local": "Centro de Eventos Jockey Club, Brasília DF", "publico": "Sertanejo, mesas esgotando", "org": "Produção do show (Sympla: Falar com o organizador)", "contato": "https://www.sympla.com.br/evento/dvd-o-proximo-capitulo-de-pedro-paulo-e-matheus-parana-di-paulo-e-paulino-e-guilherme-silva/3657379", "contatoLabel": "Sympla — falar com organizador", "fonte": "https://visitebrasilia.com.br/noticias/gravacao-do-dvd-de-pedro-paulo-matheus-em-brasilia-tem-mesas-esgotadas-e-ultimos-ingressos-a-venda"}, {"id": "dj-uemura", "nome": "B-Day do DJ Uemura", "data": "2027-01-16", "fim": "2027-01-17", "hora": "22h às 5h", "cidade": "Luziânia GO", "tipo": "Festa", "local": "Eclipse Lounge Bar, Avenida JK Quadra 15 Lote 12, Jardim Ipê, Luziânia GO", "publico": "Festa noturna local", "org": "Eclipse Lounge Bar / produção (Sympla)", "contato": "https://www.sympla.com.br/evento/b-day-do-dj-uemura/3660445", "contatoLabel": "Sympla — falar com organizador", "fonte": "https://www.sympla.com.br/evento/b-day-do-dj-uemura/3660445"}, {"id": "collapso", "nome": "Collapso", "data": "2027-01-16", "fim": "2027-01-17", "hora": "21h às 6h", "cidade": "Brasília · Ceilândia", "tipo": "Festa", "local": "Socyete Futebol Clube, SH Sol Nascente Quadra A 10, Ceilândia, Brasília DF", "publico": "Festa open bar — conferir se aceita comida de fora", "org": "Produção Collapso (Sympla)", "contato": "https://www.sympla.com.br/evento/collapso/3667164", "contatoLabel": "Sympla — falar com organizador", "fonte": "https://www.sympla.com.br/evento/collapso/3667164"}, {"id": "capital-game", "nome": "Capital Game Show", "data": "2026-12-14", "fim": "2027-01-30", "hora": "Horário do shopping", "cidade": "Brasília", "tipo": "Família", "local": "2 shoppings em Brasília — conferir local na fonte", "publico": "Games retrô, arenas e oficinas gratuitas, famílias", "org": "Organização do evento", "contato": "https://brasilia.deboa.com/?s=brasilia", "contatoLabel": "Ver na agenda DeBoa", "fonte": "https://brasilia.deboa.com/?s=brasilia"}];
 const FB='https://pizza-perfect-de5ba-default-rtdb.firebaseio.com/eventosPipoca/estado.json';
-let estado={status:{},custom:[]};
+let estado={status:{},custom:[],live:[],buscaEm:0};
 try{estado=Object.assign(estado,JSON.parse(localStorage.getItem('eventosPipoca')||'{}'))}catch(e){}
 let filtroDia='todos';
 const $=id=>document.getElementById(id);
@@ -73,7 +77,7 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function hojeISO(off=0){const d=new Date();d.setDate(d.getDate()+off);return d.toISOString().slice(0,10)}
 function fmtData(iso){if(!iso)return'';const d=new Date(iso+'T12:00:00');return d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}
 function fmtCurta(iso){const d=new Date(iso+'T12:00:00');return d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'})}
-function todos(){return EVENTOS.concat(estado.custom||[]).slice().sort((a,b)=>a.data.localeCompare(b.data))}
+function todos(){const mapa={};EVENTOS.concat(estado.live||[],estado.custom||[]).forEach(e=>{mapa[e.id]=e});return Object.values(mapa).slice().sort((a,b)=>a.data.localeCompare(b.data))}
 function salvar(sync=true){try{localStorage.setItem('eventosPipoca',JSON.stringify(estado))}catch(e){}
  if(sync){clearTimeout(window.__t);window.__t=setTimeout(()=>{fetch(FB,{method:'PUT',body:JSON.stringify(estado)}).catch(()=>{})},600)}}
 async function carregarNuvem(){try{const r=await fetch(FB);const j=await r.json();if(j&&(j.status||j.custom)){estado={status:Object.assign({},j.status,estado.status),custom:(j.custom||[]).concat((estado.custom||[]).filter(c=>!(j.custom||[]).some(x=>x.id===c.id)))};salvar(false);montarFiltros();render()}}catch(e){}}
@@ -86,6 +90,7 @@ function montarFiltros(){
 }
 function passaDia(e){
  const ini=e.data,fim=e.fim||e.data;
+ if($('mesExato').value){const m=$('mesExato').value;const mIni=m+'-01';const mFim=m+'-31';return ini<=mFim&&fim>=mIni}
  if($('diaExato').value){const d=$('diaExato').value;return ini<=d&&d<=fim}
  if(filtroDia==='hoje'){const d=hojeISO();return ini<=d&&d<=fim}
  if(filtroDia==='amanha'){const d=hojeISO(1);return ini<=d&&d<=fim}
@@ -102,7 +107,8 @@ function render(){
   if($('meuStatus').value&&estado.status[e.id]!==$('meuStatus').value)return false;
   if(q&&!(e.nome+' '+e.cidade+' '+e.local+' '+(e.org||'')).toLowerCase().includes(q))return false;
   return true});
- $('resumo').textContent=lista.length?lista.length+' evento(s) — toque em 🗺️ Rota pra cair direto no mapa.':'';
+ const mesSel=$('mesExato').value;const nomeMes=mesSel?MESES_PT[+mesSel.split('-')[1]-1]+'/'+mesSel.split('-')[0]:'';
+ $('resumo').textContent=lista.length?lista.length+' evento(s)'+(nomeMes?' em '+nomeMes:'')+' — toque em 🗺️ Rota pra cair direto no mapa e 💬 pra falar com o organizador.':'';
  $('lista').innerHTML=lista.length?lista.map(e=>{
   const st=estado.status[e.id]||'';
   const quando=e.fim&&e.fim!==e.data?fmtCurta(e.data)+' até '+fmtCurta(e.fim):fmtData(e.data);
@@ -140,5 +146,42 @@ $('diaExato').addEventListener('change',()=>{if($('diaExato').value){document.qu
 $('formAdd').addEventListener('submit',ev=>{ev.preventDefault();const f=new FormData(ev.target);
  estado.custom.push({id:'meu-'+Date.now(),nome:f.get('nome'),data:f.get('data'),fim:f.get('data'),hora:f.get('hora'),cidade:f.get('cidade'),tipo:'Meu evento',local:f.get('local'),org:f.get('org'),contato:f.get('contato'),contatoLabel:'Contato do organizador',fonte:''});
  salvar();ev.target.reset();montarFiltros();render();toast('Evento salvo 🍿');window.scrollTo({top:0,behavior:'smooth'})});
-montarFiltros();render();carregarNuvem();
+
+const MESES_PT=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function montarMeses(){
+ const agora=new Date();let html='<button class="chip on" data-mes="">Todos os meses</button>';
+ for(let i=0;i<6;i++){const d=new Date(agora.getFullYear(),agora.getMonth()+i,1);
+  const v=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  html+=`<button class="chip" data-mes="${v}">${MESES_PT[d.getMonth()]}/${d.getFullYear()}</button>`}
+ $('meses').innerHTML=html;
+}
+function marcarMes(v){document.querySelectorAll('#meses .chip').forEach(c=>c.classList.toggle('on',c.dataset.mes===v))}
+$('meses').addEventListener('click',ev=>{const b=ev.target.closest('.chip');if(!b)return;$('mesExato').value=b.dataset.mes;marcarMes(b.dataset.mes);render();
+ if(b.dataset.mes){const [a,m]=b.dataset.mes.split('-');toast('Mostrando '+MESES_PT[+m-1]+'/'+a+' inteiro 🗓️')}});
+$('mesExato').addEventListener('change',()=>{marcarMes($('mesExato').value);render()});
+async function pesquisarAgora(manual){
+ const btn=$('btnPesquisar');btn.disabled=true;btn.textContent='🔎 Pesquisando eventos...';
+ const antes=new Set(todos().map(e=>e.id));
+ try{
+  const r=await fetch('eventos.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error(r.status);
+  const j=await r.json();
+  const lista=Array.isArray(j)?j:(j.eventos||[]);
+  if(lista.length){estado.live=lista;estado.buscaEm=Date.now();salvar(false);
+   try{localStorage.setItem('eventosPipoca',JSON.stringify(estado))}catch(e){}}
+  montarFiltros();render();
+  const novos=lista.filter(e=>!antes.has(e.id)).length;
+  const quando=j.atualizadoEm?new Date(j.atualizadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
+  $('buscaInfo').textContent='✅ Busca feita'+(quando?' · lista atualizada em '+quando:'')+' · '+todos().length+' eventos no total. A lista se atualiza sozinha todo dia.';
+  if(manual)toast(novos?('Achei '+novos+' evento(s) novo(s) 🍿'):'Busca feita — nenhum evento novo além dos que já estão aqui');
+ }catch(e){
+  $('buscaInfo').textContent='Sem internet pra buscar agora — mostrando os eventos já salvos. Toque de novo quando voltar o sinal.';
+  if(manual)toast('Não consegui buscar agora 📶');
+ }
+ btn.disabled=false;btn.textContent='🔎 PESQUISAR EVENTOS AGORA';
+}
+$('btnPesquisar').addEventListener('click',()=>pesquisarAgora(true));
+
+montarMeses();montarFiltros();render();carregarNuvem();
+if(Date.now()-(estado.buscaEm||0)>6*3600*1000)pesquisarAgora(false);
 </script></body></html>
