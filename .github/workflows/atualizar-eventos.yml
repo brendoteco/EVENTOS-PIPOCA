@@ -5,9 +5,13 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: write
+concurrency:
+  group: atualizar-eventos
+  cancel-in-progress: false
 jobs:
   atualizar:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,6 +19,10 @@ jobs:
           python-version: "3.12"
       - name: Buscar eventos futuros Brasília ⇄ Luziânia
         run: python3 scripts/atualizar_eventos.py
+      - name: Conferir a lista gerada
+        run: |
+          python3 -m json.tool eventos.json > /dev/null
+          python3 -c "import json; d=json.load(open('eventos.json')); print(len(d['eventos']), 'eventos na lista')"
       - name: Publicar lista atualizada se mudou
         run: |
           if git diff --quiet eventos.json; then
