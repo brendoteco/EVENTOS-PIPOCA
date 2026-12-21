@@ -6,8 +6,13 @@ Nunca inventa contato: o contato é a página do evento no Sympla
 (botão "Falar com o organizador"). Se a busca falhar, mantém o
 eventos.json atual (não apaga nada).
 """
-import json, re, sys, unicodedata, urllib.request, urllib.parse
+import json, os, re, sys, unicodedata, urllib.request, urllib.parse
 from datetime import date, timedelta, datetime, timezone
+try:
+    from zoneinfo import ZoneInfo
+    FUSO = ZoneInfo('America/Sao_Paulo')
+except Exception:
+    FUSO = timezone(timedelta(hours=-3))
 
 TERMOS = ["brasilia", "luziania", "valparaiso de goias", "reveillon brasilia",
           "cidade ocidental", "novo gama", "gama df", "ceilandia", "taguatinga",
@@ -112,7 +117,7 @@ def normalizar(o):
     return evento
 
 def main():
-    hoje = date.today()
+    hoje = datetime.now(FUSO).date()  # dia de Brasilia, nao UTC
     limite = hoje + timedelta(days=75)
     try:
         atual = json.load(open("eventos.json", encoding="utf-8"))
@@ -156,8 +161,10 @@ def main():
     saida = {"atualizadoEm": datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds"),
              "fonte": "Pesquisa automática (Sympla e agendas públicas) — contato só o publicado pelo organizador",
              "eventos": eventos}
-    with open("eventos.json", "w", encoding="utf-8") as fh:
+    # escrita atomica: se cair no meio, o eventos.json atual fica intacto
+    with open("eventos.json.tmp", "w", encoding="utf-8") as fh:
         json.dump(saida, fh, ensure_ascii=False)
+    os.replace("eventos.json.tmp", "eventos.json")
     print(f"OK: {len(eventos)} eventos ({novos} novos)")
 
 if __name__ == "__main__":
