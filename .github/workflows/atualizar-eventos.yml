@@ -1,0 +1,28 @@
+name: Atualizar eventos (busca automática)
+on:
+  schedule:
+    - cron: "0 11 * * *"   # todo dia 08h de Brasília
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Buscar eventos futuros Brasília ⇄ Luziânia
+        run: python3 scripts/atualizar_eventos.py
+      - name: Publicar lista atualizada se mudou
+        run: |
+          if git diff --quiet eventos.json; then
+            echo "Sem mudança"
+          else
+            git config user.name "Eventos Pipoca"
+            git config user.email "actions@github.com"
+            git add eventos.json
+            git commit -m "Busca automática de eventos"
+            git push
+          fi
